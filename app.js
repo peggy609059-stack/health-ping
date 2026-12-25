@@ -63,3 +63,4 @@ if(lineFriendUrl.startsWith('https://lin.ee/') || lineFriendUrl.startsWith('http
 }
 $('mobileLine').onclick=()=>$('info').showModal();
 
+
