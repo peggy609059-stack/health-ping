@@ -55,10 +55,11 @@ $('lineInfo').onclick=()=>$('info').showModal();$('infoClose').onclick=()=>$('in
 render();
 
 /* 在此填入 LINE 官方帳號提供的加入好友網址，例如 https://lin.ee/xxxx */
-const lineFriendUrl = '';
+const lineFriendUrl = 'https://lin.ee/7vfykqF';
 if(lineFriendUrl.startsWith('https://lin.ee/') || lineFriendUrl.startsWith('https://line.me/R/ti/p/')){
  $('lineAdd').href=lineFriendUrl;
  $('lineAdd').hidden=false;
  $('linePending').hidden=true;
 }
 $('mobileLine').onclick=()=>$('info').showModal();
+
