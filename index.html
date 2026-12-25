@@ -56,9 +56,10 @@
 <label>備註<input id="note" maxlength="160" placeholder="依醫囑或院方指示填寫"></label>
 <p class="hint">請使用範例資訊。服藥時間與內容請依醫師或藥師指示。</p>
 <button class="primary" type="submit">儲存提醒</button></form></dialog>
-<dialog id="info"><div class="modal-head"><h2>LINE 通知設定</h2><button id="infoClose" aria-label="關閉">×</button></div><p>目前是本機示範版，尚未發送 LINE 訊息。正式推播需要 LINE 官方帳號、Messaging API 與持續運作的後端排程服務。</p><p>網站開啟時會在頁面內顯示提醒；關閉頁面後不會通知。</p></dialog>
-<div id="toast" role="status"></div>
+<dialog id="info"><div class="modal-head"><h2>LINE 通知設定</h2><button id="infoClose" aria-label="關閉">×</button></div><p>加入 Health Ping LINE 官方帳號，即可從 LINE 開始使用。請先由管理者設定官方帳號的加入好友連結。</p><a id="lineAdd" class="primary" hidden target="_blank" rel="noopener noreferrer">加入 LINE 好友</a><p id="linePending">LINE 官方帳號尚未設定。</p><p>定時推播需要另外建置後端排程服務，目前尚未啟用。</p><p>網站開啟時會在頁面內顯示提醒；關閉頁面後不會通知。</p></dialog>
+<button id="mobileLine" class="mobile-line">LINE 加好友</button><div id="toast" role="status"></div>
 <script src="app.js"></script>
 </body>
 </html>
+
 

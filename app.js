@@ -53,3 +53,12 @@ $('form').onsubmit=e=>{e.preventDefault();const title=$('title').value.trim();if
 };
 $('lineInfo').onclick=()=>$('info').showModal();$('infoClose').onclick=()=>$('info').close();
 render();
+
+/* 在此填入 LINE 官方帳號提供的加入好友網址，例如 https://lin.ee/xxxx */
+const lineFriendUrl = '';
+if(lineFriendUrl.startsWith('https://lin.ee/') || lineFriendUrl.startsWith('https://line.me/R/ti/p/')){
+ $('lineAdd').href=lineFriendUrl;
+ $('lineAdd').hidden=false;
+ $('linePending').hidden=true;
+}
+$('mobileLine').onclick=()=>$('info').showModal();
