@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Health Ping｜安心照護日常</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand"><div class="brand-icon">✚</div><div>Health Ping<small>安心照護日常</small></div></div>
+  <div class="nav-label">照護工作區</div>
+  <nav id="nav">
+    <button class="nav active" data-view="today"><span>▦</span>照護總覽</button>
+    <button class="nav" data-view="calendar"><span>▦</span>照護行程</button>
+    <button class="nav" data-view="medicine"><span>✚</span>服藥提醒</button>
+    <button class="nav" data-view="family"><span>♧</span>家庭照護</button>
+  </nav>
+  <div class="side-bottom"><div class="line-mark">L</div><div><b>LINE 通知</b><small>尚未連接</small></div><button id="lineInfo" title="查看 LINE 設定說明">›</button></div>
+</aside>
+<main>
+<header><div class="crumb">照護工作區 <span> / </span> <b id="crumb">照護總覽</b></div><div class="profile"><div class="avatar">林</div><div><b>林家照護圈</b><small>家庭管理者</small></div></div></header>
+<div class="content">
+<section class="intro"><div class="eyebrow"><i></i> FAMILY CARE DASHBOARD</div><h1 id="heading">照護總覽</h1><p id="subtitle">把每一次回診與服藥，安排得更安心。</p></section>
+<section class="hero" id="hero">
+<div class="hero-text"><div class="hero-tag">✦　今日照護</div><h2 id="heroTitle">今天的照護安排</h2><p id="heroDesc"></p><button class="primary" id="add">＋ 新增提醒</button></div>
+<div class="art" aria-hidden="true">
+<svg viewBox="0 0 320 190" xmlns="http://www.w3.org/2000/svg">
+<ellipse cx="166" cy="165" rx="125" ry="13" fill="#b9d5c4"/>
+<path d="M45 155 Q20 115 48 91 Q65 112 54 139 Q65 110 83 115 Q82 145 54 157" fill="#80ad92"/>
+<path d="M47 158 Q45 128 48 104" fill="none" stroke="#56886c" stroke-width="3"/>
+<g transform="rotate(-7 158 95)"><rect x="91" y="36" width="137" height="122" rx="13" fill="#85ab95"/><rect x="86" y="30" width="137" height="122" rx="13" fill="#fffdf4" stroke="#67977c" stroke-width="2"/><path d="M87 43 Q87 30 100 30 H210 Q223 30 223 43 V60 H87Z" fill="#edb982"/><path d="M110 23 V42 M198 23 V42" stroke="#608a73" stroke-width="7" stroke-linecap="round"/><g fill="#c6d9cb"><rect x="103" y="75" width="20" height="17" rx="4"/><rect x="133" y="75" width="20" height="17" rx="4"/><rect x="163" y="75" width="20" height="17" rx="4"/><rect x="193" y="75" width="15" height="17" rx="4"/><rect x="103" y="105" width="20" height="17" rx="4"/><rect x="133" y="105" width="20" height="17" rx="4"/></g><circle cx="174" cy="114" r="13" fill="#568b70"/><path d="m168 114 4 4 8-9" stroke="white" fill="none" stroke-width="3" stroke-linecap="round"/></g>
+<g transform="rotate(26 246 143)"><rect x="234" y="121" width="24" height="43" rx="12" fill="#f9f5e8" stroke="#719681" stroke-width="2"/><path d="M234 142 V133 A12 12 0 0 1 258 133 V142Z" fill="#d69a68"/></g>
+<path d="M265 43 C252 30 242 47 265 61 C288 47 278 30 265 43Z" fill="#d69570"/>
+
+</svg></div>
+</section>
+<div class="section-head" id="overviewHead"><div><div class="eyebrow">CARE SCHEDULE</div><h2 id="listTitle">照護行程</h2></div><div class="date-control"><button id="prev" aria-label="前一天">‹</button><span id="dateLabel"></span><button id="next" aria-label="後一天">›</button></div></div>
+<div class="layout" id="layout">
+<section class="timeline" id="timeline"></section>
+<aside class="right">
+<section class="panel"><div class="panel-title"><h3>照護對象</h3><span class="pill">家庭</span></div><div class="person"><div class="person-icon">母</div><div><b>林媽媽</b><small>主要照護對象 · 範例</small></div></div><div class="divider"></div><div class="person"><div class="person-icon peach">女</div><div><b>林小姐</b><small>家庭管理者 · 範例</small></div></div></section>
+<section class="panel summary"><div class="panel-title"><h3>今日進度</h3><span>◷</span></div><div class="progress"><div id="bar"></div></div><p id="progressText"></p></section>
+</aside>
+</div>
+<section id="familyView" hidden class="panel"><h2>家庭照護圈</h2><p>目前為示範家庭。正式版可邀請家人並由長輩同意分享照護資訊。</p><div class="person"><div class="person-icon">母</div><div><b>林媽媽</b><small>照護對象</small></div></div><div class="person"><div class="person-icon peach">女</div><div><b>林小姐</b><small>家庭管理者</small></div></div></section>
+<footer>Health Ping · 示範資料僅儲存在此瀏覽器，請勿輸入真實醫療個資。</footer>
+</div>
+</main>
+</div>
+<dialog id="modal"><form id="form"><div class="modal-head"><h2>新增照護提醒</h2><button type="button" id="close" aria-label="關閉">×</button></div>
+<label>提醒類型<select id="type"><option value="服藥">服藥</option><option value="回診">回診</option><option value="健康紀錄">健康紀錄</option><option value="領藥">領藥</option></select></label>
+<label>提醒名稱<input id="title" required maxlength="60" placeholder="例如：上午服藥"></label>
+<div class="fields"><label>日期<input id="day" type="date" required></label><label>時間<input id="time" type="time" required value="08:00"></label></div>
+<label>備註<input id="note" maxlength="160" placeholder="依醫囑或院方指示填寫"></label>
+<p class="hint">請使用範例資訊。服藥時間與內容請依醫師或藥師指示。</p>
+<button class="primary" type="submit">儲存提醒</button></form></dialog>
+<dialog id="info"><div class="modal-head"><h2>LINE 通知設定</h2><button id="infoClose" aria-label="關閉">×</button></div><p>目前是本機示範版，尚未發送 LINE 訊息。正式推播需要 LINE 官方帳號、Messaging API 與持續運作的後端排程服務。</p><p>網站開啟時會在頁面內顯示提醒；關閉頁面後不會通知。</p></dialog>
+<div id="toast" role="status"></div>
+<script src="app.js"></script>
+</body>
+</html>
+
