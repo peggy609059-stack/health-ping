@@ -20,7 +20,7 @@
   <div class="side-bottom"><div class="line-mark">L</div><div><b>LINE 通知</b><small>尚未連接</small></div><button id="lineInfo" title="查看 LINE 設定說明">›</button></div>
 </aside>
 <main>
-<header><div class="crumb">照護工作區 <span> / </span> <b id="crumb">照護總覽</b></div><div class="profile"><div class="avatar">林</div><div><b>林家照護圈</b><small>家庭管理者</small></div></div></header>
+<header><div class="crumb">照護工作區 <span> / </span> <b id="crumb">照護總覽</b></div><div class="profile"><div class="avatar">照</div><div><b>我的照護圈</b><small>照護管理</small></div></div></header>
 <div class="content">
 <section class="intro"><div class="eyebrow"><i></i> FAMILY CARE DASHBOARD</div><h1 id="heading">照護總覽</h1><p id="subtitle">把每一次回診與服藥，安排得更安心。</p></section>
 <section class="hero" id="hero">
@@ -40,12 +40,12 @@
 <div class="layout" id="layout">
 <section class="timeline" id="timeline"></section>
 <aside class="right">
-<section class="panel"><div class="panel-title"><h3>照護對象</h3><span class="pill">家庭</span></div><div class="person"><div class="person-icon">母</div><div><b>林媽媽</b><small>主要照護對象 · 範例</small></div></div><div class="divider"></div><div class="person"><div class="person-icon peach">女</div><div><b>林小姐</b><small>家庭管理者 · 範例</small></div></div></section>
+<section class="panel"><div class="panel-title"><h3>照護對象</h3><span class="pill">家庭</span></div><p>尚未新增照護對象。</p></section>
 <section class="panel summary"><div class="panel-title"><h3>今日進度</h3><span>◷</span></div><div class="progress"><div id="bar"></div></div><p id="progressText"></p></section>
 </aside>
 </div>
-<section id="familyView" hidden class="panel"><h2>家庭照護圈</h2><p>目前為示範家庭。正式版可邀請家人並由長輩同意分享照護資訊。</p><div class="person"><div class="person-icon">母</div><div><b>林媽媽</b><small>照護對象</small></div></div><div class="person"><div class="person-icon peach">女</div><div><b>林小姐</b><small>家庭管理者</small></div></div></section>
-<footer>Health Ping · 示範資料僅儲存在此瀏覽器，請勿輸入真實醫療個資。</footer>
+<section id="familyView" hidden class="panel"><h2>家庭照護圈</h2><p>目前尚未新增照護對象或家人。</p></section>
+<footer>Health Ping · 資料僅儲存在目前瀏覽器。</footer>
 </div>
 </main>
 </div>
@@ -54,7 +54,7 @@
 <label>提醒名稱<input id="title" required maxlength="60" placeholder="例如：上午服藥"></label>
 <div class="fields"><label>日期<input id="day" type="date" required></label><label>時間<input id="time" type="time" required value="08:00"></label></div>
 <label>備註<input id="note" maxlength="160" placeholder="依醫囑或院方指示填寫"></label>
-<p class="hint">請使用範例資訊。服藥時間與內容請依醫師或藥師指示。</p>
+<p class="hint">服藥時間與內容請依醫師或藥師指示。</p>
 <button class="primary" type="submit">儲存提醒</button></form></dialog>
 <dialog id="info"><div class="modal-head"><h2>LINE 通知設定</h2><button id="infoClose" aria-label="關閉">×</button></div><p>加入 Health Ping LINE 官方帳號，即可從 LINE 開始使用。請先由管理者設定官方帳號的加入好友連結。</p><a id="lineAdd" class="primary" hidden target="_blank" rel="noopener noreferrer">加入 LINE 好友</a><p id="linePending">LINE 官方帳號尚未設定。</p><p>定時推播需要另外建置後端排程服務，目前尚未啟用。</p><p>網站開啟時會在頁面內顯示提醒；關閉頁面後不會通知。</p></dialog>
 <button id="mobileLine" class="mobile-line">LINE 加好友</button><div id="toast" role="status"></div>

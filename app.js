@@ -2,13 +2,14 @@ const $ = id => document.getElementById(id);
 const localDate = d => [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-');
 const today = localDate(new Date());
 const key = 'health-ping-demo-v1';
-const seed = () => [
- {id:'a', type:'服藥', title:'上午服藥提醒', day:today,time:'08:00',note:'依照藥袋與醫囑服用',done:false},
- {id:'b', type:'回診', title:'心臟內科回診',day:today,time:'10:30',note:'攜帶健保卡與相關就醫資料',done:false},
- {id:'c', type:'健康紀錄',title:'量血壓並記錄',day:today,time:'19:00',note:'依照個人照護計畫執行',done:false}
-];
+const sampleTitles = {a:'上午服藥提醒',b:'心臟內科回診',c:'量血壓並記錄'};
 let items;
-try { const saved=JSON.parse(localStorage.getItem(key)); items=Array.isArray(saved)?saved:seed(); } catch { items=seed(); }
+try {
+ const saved=JSON.parse(localStorage.getItem(key));
+ items=Array.isArray(saved)?saved.filter(x=>!(Object.hasOwn(sampleTitles,x.id)&&sampleTitles[x.id]===x.title)):[];
+} catch { items=[]; }
+items=items.filter(x=>!(['a','b','c'].includes(x.id) && ['上午服藥提醒','心臟內科回診','量血壓並記錄'].includes(x.title)));
+try{localStorage.setItem(key,JSON.stringify(items));}catch{}
 let selected=today, view='today', toastTimer;
 function save(){try{localStorage.setItem(key,JSON.stringify(items));}catch{toast('瀏覽器無法保存資料');}}
 function toast(msg){$('toast').textContent=msg;$('toast').style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').style.display='none',2600);}
