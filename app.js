@@ -52,16 +52,20 @@ $('form').onsubmit=e=>{e.preventDefault();const title=$('title').value.trim();if
  items.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2),type:$('type').value,title,day:$('day').value,time:$('time').value,note:$('note').value.trim(),done:false});
  selected=$('day').value;if(view==='medicine'&&$('type').value!=='服藥')view='calendar';save();$('modal').close();render();toast('提醒已儲存');
 };
-$('lineInfo').onclick=()=>$('info').showModal();$('infoClose').onclick=()=>$('info').close();
 render();
 
-/* 在此填入 LINE 官方帳號提供的加入好友網址，例如 https://lin.ee/xxxx */
-const lineFriendUrl = 'https://lin.ee/7vfykqF';
-if(lineFriendUrl.startsWith('https://lin.ee/') || lineFriendUrl.startsWith('https://line.me/R/ti/p/')){
- $('lineAdd').href=lineFriendUrl;
- $('lineAdd').hidden=false;
- $('linePending').hidden=true;
+
+const shownReminders = new Set();
+function showDueReminders() {
+  const now = new Date();
+  for (const item of items) {
+    if (item.done || shownReminders.has(item.id)) continue;
+    const due = new Date(item.day+'T'+item.time+':00');
+    if (now.getTime() >= due.getTime() && now.getTime() - due.getTime() < 60000) {
+      shownReminders.add(item.id);
+      toast('照護提醒：'+item.title);
+    }
+  }
 }
-$('mobileLine').onclick=()=>$('info').showModal();
-
-
+showDueReminders();
+setInterval(showDueReminders, 15000);
