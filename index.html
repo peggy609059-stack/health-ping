@@ -19,7 +19,9 @@
 <div class="tabs"><button id="loginTab" class="selected">登入</button><button id="registerTab">註冊</button></div>
 <form id="authForm">
 <label>帳號名稱<input id="username" required maxlength="32" autocomplete="username" placeholder="輸入帳號名稱"></label>
-<p id="authHint" class="hint">輸入本機已註冊的帳號名稱。</p>
+<label>密碼<input id="password" type="password" required minlength="4" maxlength="64" autocomplete="current-password" placeholder="輸入密碼（至少 4 碼）"></label>
+<label id="confirmWrap" hidden>確認密碼<input id="confirmPassword" type="password" minlength="4" maxlength="64" autocomplete="new-password" placeholder="再輸入一次密碼"></label>
+<p id="authHint" class="hint">輸入本機已註冊的帳號名稱與密碼。</p>
 <p id="authError" class="error" role="alert"></p>
 <button class="primary" id="authSubmit">登入</button>
 </form>
@@ -49,5 +51,5 @@
 <button class="primary">儲存提醒</button>
 </form></dialog>
 <div id="toast" role="status"></div>
-<script src="app.js?v=app1"></script>
+<script src="app.js?v=app2"></script>
 </body></html>
