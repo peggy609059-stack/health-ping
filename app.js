@@ -4,7 +4,7 @@ let profiles = {};
 try { profiles = JSON.parse(localStorage.getItem(storeKey)) || {}; } catch {}
 
 let current = null, mode = 'login', page = 'home', toastTimer;
-let elderMode = false;
+let role = 'caregiver'; // 'elder' | 'caregiver'
 let activeCat = '全部';
 const shown = new Set();
 
@@ -73,7 +73,7 @@ $('authForm').onsubmit = async e => {
     }
     const passwordHash = await hashPassword(pass);
     Object.defineProperty(profiles, name, {
-      value: { passwordHash, reminders: [] },
+      value: { passwordHash, preferredRole: 'caregiver', reminders: [] },
       writable: true,
       enumerable: true,
       configurable: true
@@ -96,65 +96,143 @@ $('authForm').onsubmit = async e => {
   current = name;
   shown.clear();
   $('auth').hidden = true;
-  $('workspace').hidden = false;
-  $('bottom').hidden = false;
-  $('accountButton').hidden = false;
-  $('modeToggle').hidden = false;
-  $('accountButton').textContent = name.slice(0, 1);
+  $('roleGate').hidden = false;
+  $('workspace').hidden = true;
+  $('bottom').hidden = true;
+  $('rolePill').hidden = true;
+  $('accountButton').hidden = true;
   $('accountAvatar').textContent = name.slice(0, 1);
+  $('accountButton').textContent = name.slice(0, 1);
   $('accountName').textContent = name;
   $('greeting').textContent = name + '，這是你的照護安排。';
   $('filterDate').value = localDay(new Date());
-  navigate('home');
   $('username').value = '';
   $('password').value = '';
   $('confirmPassword').value = '';
   $('authError').textContent = '';
 };
 
-function navigate(next) {
-  page = next;
-  $('homePage').hidden = page !== 'home';
-  $('listPage').hidden = page !== 'list';
-  $('accountPage').hidden = page !== 'account';
-  document.querySelectorAll('.bottom button').forEach(b => b.classList.toggle('selected', b.dataset.page === page));
-  render();
+function applyRole(nextRole, savePref = true) {
+  role = nextRole;
+  if (savePref && current && profiles[current]) {
+    profiles[current].preferredRole = nextRole;
+    persist();
+  }
+  const isElder = role === 'elder';
+  document.body.classList.toggle('elder-mode', isElder);
+  $('roleGate').hidden = true;
+  $('workspace').hidden = false;
+  $('bottom').hidden = false;
+  $('rolePill').hidden = false;
+  $('rolePill').textContent = isElder ? '長輩模式' : '照護模式';
+  $('roleSub').textContent = isElder ? '長輩安心端' : '家屬照護端';
+  $('accountButton').hidden = isElder;
+  $('elderHelpBanner').hidden = !isElder;
+  $('homeTitle').textContent = isElder ? '今日安心提醒' : '我的照護';
+  navigate('home');
 }
 
-document.querySelectorAll('.bottom button').forEach(b => b.onclick = () => navigate(b.dataset.page));
-$('accountButton').onclick = () => navigate('account');
+$('enterElder').onclick = () => {
+  applyRole('elder');
+  notify('已進入長輩模式');
+};
 
-$('modeToggle').onclick = () => {
-  elderMode = !elderMode;
-  document.body.classList.toggle('elder-mode', elderMode);
-  $('modeToggle').classList.toggle('active', elderMode);
-  $('modeToggle').textContent = elderMode ? '切回照護模式' : '長輩模式';
-  $('elderHelpBanner').hidden = !elderMode;
-  $('homeTitle').textContent = elderMode ? '今日安心提醒' : '我的照護';
-  notify(elderMode ? '已切換為長輩模式（大字體與簡化按鈕）' : '已切換為照護模式');
-  render();
+$('enterCaregiver').onclick = () => {
+  applyRole('caregiver');
+  notify('已進入照護模式');
+};
+
+function logoutNow() {
+  if ('speechSynthesis' in window) {
+    try { window.speechSynthesis.cancel(); } catch {}
+  }
+  current = null;
+  role = 'caregiver';
+  document.body.classList.remove('elder-mode');
+  $('roleGate').hidden = true;
+  $('workspace').hidden = true;
+  $('bottom').hidden = true;
+  $('rolePill').hidden = true;
+  $('accountButton').hidden = true;
+  $('elderHelpBanner').hidden = true;
+  $('auth').hidden = false;
+  selectMode('login');
+  notify('已登出');
+}
+
+$('gateLogout').onclick = logoutNow;
+$('logout').onclick = logoutNow;
+
+// 長輩端解鎖照護模式（需驗證密碼）
+$('elderUnlockBtn').onclick = () => {
+  $('unlockPassword').value = '';
+  $('unlockError').textContent = '';
+  $('unlockDialog').showModal();
+};
+$('unlockCancel').onclick = () => $('unlockDialog').close();
+
+$('unlockForm').onsubmit = async e => {
+  e.preventDefault();
+  if (!current || !profiles[current]) return;
+  const hash = await hashPassword($('unlockPassword').value);
+  if (hash !== profiles[current].passwordHash) {
+    $('unlockError').textContent = '密碼不正確，無法切換至照護模式。';
+    $('unlockPassword').value = '';
+    return;
+  }
+  $('unlockDialog').close();
+  applyRole('caregiver');
+  notify('已驗證並切換至照護模式');
+};
+
+$('switchToElderBtn').onclick = () => {
+  applyRole('elder');
+  notify('已切換至長輩模式（頂部已隱藏管理按鈕）');
+};
+
+$('switchRoleGateBtn').onclick = () => {
+  $('workspace').hidden = true;
+  $('bottom').hidden = true;
+  $('roleGate').hidden = false;
 };
 
 $('quickHelpBtn').onclick = () => {
   notify('已送出「需要幫忙」通知給家屬／照護端（展示模式）');
 };
 
-$('logout').onclick = () => {
-  current = null;
-  elderMode = false;
-  document.body.classList.remove('elder-mode');
-  $('modeToggle').hidden = true;
-  $('modeToggle').classList.remove('active');
-  $('modeToggle').textContent = '長輩模式';
-  $('elderHelpBanner').hidden = true;
-  $('auth').hidden = false;
-  $('workspace').hidden = true;
-  $('bottom').hidden = true;
-  $('accountButton').hidden = true;
-  selectMode('login');
+$('speakNextBtn').onclick = () => {
+  if (!current) return;
+  const today = localDay(new Date());
+  const nextItem = profiles[current].reminders
+    .filter(x => x.due.slice(0, 10) === today && !x.done)
+    .sort((a, b) => a.due.localeCompare(b.due))[0];
+  const text = nextItem
+    ? `提醒您，接下來是${nextItem.category}：${nextItem.title}`
+    : '今天的提醒都已經完成了，辛苦了。';
+  if ('speechSynthesis' in window) {
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'zh-TW';
+      window.speechSynthesis.speak(u);
+    } catch {}
+  }
+  notify('🔊 ' + text);
 };
 
-// 分類篩選
+function navigate(next) {
+  if (role === 'elder') next = 'home';
+  page = next;
+  $('homePage').hidden = page !== 'home';
+  $('listPage').hidden = page !== 'list';
+  $('accountPage').hidden = page !== 'account';
+  document.querySelectorAll('.bottom button[data-page]').forEach(b => b.classList.toggle('selected', b.dataset.page === page));
+  render();
+}
+
+document.querySelectorAll('.bottom button[data-page]').forEach(b => b.onclick = () => navigate(b.dataset.page));
+$('accountButton').onclick = () => navigate('account');
+
 document.querySelectorAll('#categoryFilters button').forEach(btn => {
   btn.onclick = () => {
     activeCat = btn.dataset.cat;
@@ -163,7 +241,6 @@ document.querySelectorAll('#categoryFilters button').forEach(btn => {
   };
 });
 
-// 依分類產生精細表單欄位
 function renderDetailFields() {
   const cat = $('category').value;
   const box = $('detailFields');
@@ -216,7 +293,7 @@ function make(tag, cls, text) {
 function isOverdue(item) {
   if (item.done) return false;
   const due = new Date(item.due).getTime();
-  return Date.now() - due >= 15 * 60 * 1000; // 超過 15 分鐘未確認 -> 待追蹤
+  return Date.now() - due >= 15 * 60 * 1000;
 }
 
 function catIcon(cat) {
@@ -256,8 +333,11 @@ function drawList(target, items) {
     details.append(make('small', '', item.category + ' · ' + timeStr));
     details.append(make('h3', '', item.title));
 
-    // 狀態標籤
     const badges = make('div', 'badges');
+    if (item.done && item.doneAt) {
+      const t = new Date(item.doneAt).toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' });
+      badges.append(make('span', 'badge', '已於 ' + t + ' 確認'));
+    }
     if (item.helpNeeded && !item.done) badges.append(make('span', 'badge help', '已通知家屬協助'));
     if (overdue) badges.append(make('span', 'badge warn', '待追蹤（逾時 15 分未確認）'));
     if (item.category === '吃藥' && item.details?.stock !== '' && Number(item.details?.stock) <= 3 && !isNaN(Number(item.details?.stock))) {
@@ -265,7 +345,6 @@ function drawList(target, items) {
     }
     if (badges.childNodes.length) details.append(badges);
 
-    // 細項內容
     const lines = [];
     const d = item.details || {};
     if (item.category === '吃藥') {
@@ -291,15 +370,15 @@ function drawList(target, items) {
     head.append(details);
     card.append(head);
 
-    // 按鈕區
     const actions = make('div', 'card-actions');
     const doneBtn = make('button', item.done ? 'btn-done checked' : 'btn-done', doneLabel(item.category, item.done));
     doneBtn.onclick = () => {
       item.done = !item.done;
+      item.doneAt = item.done ? new Date().toISOString() : null;
       if (item.done) item.helpNeeded = false;
       persist();
       render();
-      notify(item.done ? '已記錄完成（防重複確認）' : '已取消完成狀態');
+      notify(item.done ? '已記錄完成時間（防重複吃藥）' : '已取消完成狀態');
     };
     actions.append(doneBtn);
 
@@ -403,6 +482,7 @@ $('reminderForm').onsubmit = e => {
     notes: $('notes').value.trim(),
     details,
     done: false,
+    doneAt: null,
     helpNeeded: false
   });
   persist();
