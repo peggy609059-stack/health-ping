@@ -1,12 +1,35 @@
 const $ = id => document.getElementById(id);
 const storeKey = 'health-ping-app-profiles-v2';
+const fontKey = 'health-ping-font-scale';
+
 let profiles = {};
 try { profiles = JSON.parse(localStorage.getItem(storeKey)) || {}; } catch {}
 
 let current = null, mode = 'login', page = 'home', toastTimer;
-let role = 'caregiver'; // 'elder' | 'caregiver'
+let role = 'caregiver';
 let activeCat = '全部';
+let activeAlertItem = null;
 const shown = new Set();
+
+// ---------- 字體縮放 A- / A / A+ ----------
+const fontSteps = [0.9, 1, 1.15, 1.3];
+let fontIndex = 1;
+try {
+  const saved = Number(localStorage.getItem(fontKey));
+  if (!isNaN(saved) && saved >= 0 && saved < fontSteps.length) fontIndex = saved;
+} catch {}
+
+function applyFont() {
+  document.documentElement.style.setProperty('--fs-scale', String(fontSteps[fontIndex]));
+  $('fontDown').classList.toggle('active', fontIndex === 0);
+  $('fontReset').classList.toggle('active', fontIndex === 1);
+  $('fontUp').classList.toggle('active', fontIndex >= 2);
+  try { localStorage.setItem(fontKey, String(fontIndex)); } catch {}
+}
+$('fontDown').onclick = () => { if (fontIndex > 0) fontIndex--; applyFont(); notify('字體已縮小'); };
+$('fontReset').onclick = () => { fontIndex = 1; applyFont(); notify('字體已恢復預設'); };
+$('fontUp').onclick = () => { if (fontIndex < fontSteps.length - 1) fontIndex++; applyFont(); notify('字體已放大'); };
+applyFont();
 
 function persist() {
   try { localStorage.setItem(storeKey, JSON.stringify(profiles)); return true; }
@@ -24,12 +47,37 @@ function localDay(d) {
   return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
 }
 
+// 提示音（瀏覽器內建 Web Audio）+ 震動
+function playAlertChime() {
+  if ('vibrate' in navigator) {
+    try { navigator.vibrate([220, 120, 220]); } catch {}
+  }
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    [660, 880].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.15, ctx.currentTime + i * 0.2);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.2 + 0.18);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + i * 0.2);
+      osc.stop(ctx.currentTime + i * 0.2 + 0.2);
+    });
+  } catch {}
+}
+
 async function hashPassword(text) {
   const data = new TextEncoder().encode(text);
   const buf = await crypto.subtle.digest('SHA-256', data);
   return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
+// ---------- 登入 / 註冊 ----------
 function selectMode(next) {
   mode = next;
   $('loginTab').classList.toggle('selected', mode === 'login');
@@ -45,7 +93,6 @@ function selectMode(next) {
   $('password').value = '';
   $('confirmPassword').value = '';
 }
-
 $('loginTab').onclick = () => selectMode('login');
 $('registerTab').onclick = () => selectMode('register');
 
@@ -59,24 +106,13 @@ $('authForm').onsubmit = async e => {
   const exists = Object.hasOwn(profiles, name);
 
   if (mode === 'register') {
-    if (exists) {
-      $('authError').textContent = '此名稱已存在，請改用其他名稱。';
-      return;
-    }
-    if (pass.length < 4) {
-      $('authError').textContent = '密碼至少需要 4 碼。';
-      return;
-    }
-    if (pass !== confirmPass) {
-      $('authError').textContent = '兩次輸入的密碼不一致。';
-      return;
-    }
+    if (exists) { $('authError').textContent = '此名稱已存在，請改用其他名稱。'; return; }
+    if (pass.length < 4) { $('authError').textContent = '密碼至少需要 4 碼。'; return; }
+    if (pass !== confirmPass) { $('authError').textContent = '兩次輸入的密碼不一致。'; return; }
     const passwordHash = await hashPassword(pass);
     Object.defineProperty(profiles, name, {
       value: { passwordHash, preferredRole: 'caregiver', reminders: [] },
-      writable: true,
-      enumerable: true,
-      configurable: true
+      writable: true, enumerable: true, configurable: true
     });
     if (!persist()) return;
   } else {
@@ -112,6 +148,37 @@ $('authForm').onsubmit = async e => {
   $('authError').textContent = '';
 };
 
+// 登入前直接看教學
+$('authGuideBtn').onclick = () => {
+  $('auth').hidden = true;
+  $('workspace').hidden = false;
+  $('bottom').hidden = true;
+  $('guideBackBtn').hidden = false;
+  ['homePage', 'listPage', 'accountPage'].forEach(id => $(id).hidden = true);
+  $('guidePage').hidden = false;
+};
+$('guideBackBtn').onclick = () => {
+  $('guidePage').hidden = true;
+  $('workspace').hidden = true;
+  $('auth').hidden = false;
+  $('guideBackBtn').hidden = true;
+};
+
+// 教學分頁切換
+$('guideTextTab').onclick = () => {
+  $('guideTextTab').classList.add('selected');
+  $('guideVideoTab').classList.remove('selected');
+  $('guideTextPanel').hidden = false;
+  $('guideVideoPanel').hidden = true;
+};
+$('guideVideoTab').onclick = () => {
+  $('guideVideoTab').classList.add('selected');
+  $('guideTextTab').classList.remove('selected');
+  $('guideVideoPanel').hidden = false;
+  $('guideTextPanel').hidden = true;
+};
+
+// ---------- 角色入口 ----------
 function applyRole(nextRole, savePref = true) {
   role = nextRole;
   if (savePref && current && profiles[current]) {
@@ -120,6 +187,7 @@ function applyRole(nextRole, savePref = true) {
   }
   const isElder = role === 'elder';
   document.body.classList.toggle('elder-mode', isElder);
+  if (isElder && fontIndex < 2) { fontIndex = 2; applyFont(); }
   $('roleGate').hidden = true;
   $('workspace').hidden = false;
   $('bottom').hidden = false;
@@ -129,23 +197,15 @@ function applyRole(nextRole, savePref = true) {
   $('accountButton').hidden = isElder;
   $('elderHelpBanner').hidden = !isElder;
   $('homeTitle').textContent = isElder ? '今日安心提醒' : '我的照護';
+  $('guideBackBtn').hidden = true;
   navigate('home');
 }
 
-$('enterElder').onclick = () => {
-  applyRole('elder');
-  notify('已進入長輩模式');
-};
-
-$('enterCaregiver').onclick = () => {
-  applyRole('caregiver');
-  notify('已進入照護模式');
-};
+$('enterElder').onclick = () => { applyRole('elder'); notify('已進入長輩模式（字體已自動放大）'); };
+$('enterCaregiver').onclick = () => { applyRole('caregiver'); notify('已進入照護模式'); };
 
 function logoutNow() {
-  if ('speechSynthesis' in window) {
-    try { window.speechSynthesis.cancel(); } catch {}
-  }
+  if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch {} }
   current = null;
   role = 'caregiver';
   document.body.classList.remove('elder-mode');
@@ -159,18 +219,16 @@ function logoutNow() {
   selectMode('login');
   notify('已登出');
 }
-
 $('gateLogout').onclick = logoutNow;
 $('logout').onclick = logoutNow;
 
-// 長輩端解鎖照護模式（需驗證密碼）
+// 長輩端解鎖照護模式（驗證密碼）
 $('elderUnlockBtn').onclick = () => {
   $('unlockPassword').value = '';
   $('unlockError').textContent = '';
   $('unlockDialog').showModal();
 };
 $('unlockCancel').onclick = () => $('unlockDialog').close();
-
 $('unlockForm').onsubmit = async e => {
   e.preventDefault();
   if (!current || !profiles[current]) return;
@@ -185,11 +243,7 @@ $('unlockForm').onsubmit = async e => {
   notify('已驗證並切換至照護模式');
 };
 
-$('switchToElderBtn').onclick = () => {
-  applyRole('elder');
-  notify('已切換至長輩模式（頂部已隱藏管理按鈕）');
-};
-
+$('switchToElderBtn').onclick = () => { applyRole('elder'); notify('已切換至長輩模式'); };
 $('switchRoleGateBtn').onclick = () => {
   $('workspace').hidden = true;
   $('bottom').hidden = true;
@@ -197,6 +251,7 @@ $('switchRoleGateBtn').onclick = () => {
 };
 
 $('quickHelpBtn').onclick = () => {
+  playAlertChime();
   notify('已送出「需要幫忙」通知給家屬／照護端（展示模式）');
 };
 
@@ -220,16 +275,17 @@ $('speakNextBtn').onclick = () => {
   notify('🔊 ' + text);
 };
 
+// ---------- 導覽 ----------
 function navigate(next) {
-  if (role === 'elder') next = 'home';
+  if (role === 'elder' && next !== 'home' && next !== 'guide') next = 'home';
   page = next;
   $('homePage').hidden = page !== 'home';
   $('listPage').hidden = page !== 'list';
+  $('guidePage').hidden = page !== 'guide';
   $('accountPage').hidden = page !== 'account';
   document.querySelectorAll('.bottom button[data-page]').forEach(b => b.classList.toggle('selected', b.dataset.page === page));
   render();
 }
-
 document.querySelectorAll('.bottom button[data-page]').forEach(b => b.onclick = () => navigate(b.dataset.page));
 $('accountButton').onclick = () => navigate('account');
 
@@ -241,6 +297,93 @@ document.querySelectorAll('#categoryFilters button').forEach(btn => {
   };
 });
 
+// ---------- 明顯提醒彈窗 ----------
+function showAlertDialog(item, isOverdueAlert = false) {
+  activeAlertItem = item;
+  $('alertBadge').textContent = isOverdueAlert ? '⚠ 待追蹤提醒（逾時未確認）' : '🔔 時間到了！';
+  $('alertTitle').textContent = `${catIcon(item.category)} ${item.title}`;
+  $('alertSub').textContent = item.category + ' · ' + new Date(item.due).toLocaleString('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  const box = $('alertDetails');
+  box.replaceChildren();
+  const lines = getDetailLines(item);
+  lines.forEach(t => box.append(make('div', '', t)));
+  if (item.notes) box.append(make('div', '', '備註：' + item.notes));
+  $('alertDoneBtn').textContent = doneLabel(item.category, false);
+  playAlertChime();
+  if (!$('alertDialog').open) $('alertDialog').showModal();
+}
+
+$('alertDoneBtn').onclick = () => {
+  if (!activeAlertItem) return;
+  activeAlertItem.done = true;
+  activeAlertItem.doneAt = new Date().toISOString();
+  activeAlertItem.helpNeeded = false;
+  persist();
+  $('alertDialog').close();
+  render();
+  notify('已記錄完成時間（防重複吃藥）');
+};
+$('alertSnoozeBtn').onclick = () => {
+  if (!activeAlertItem) return;
+  const d = new Date(Date.now() + 5 * 60 * 1000);
+  activeAlertItem.due = localDay(d) + 'T' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  persist();
+  $('alertDialog').close();
+  render();
+  notify('已延後 5 分鐘再提醒');
+};
+$('alertCloseBtn').onclick = () => $('alertDialog').close();
+
+$('openUrgentBtn').onclick = () => {
+  if (!current) return;
+  const today = localDay(new Date());
+  const urgent = profiles[current].reminders
+    .filter(x => x.due.slice(0, 10) === today && isOverdue(x))
+    .sort((a, b) => a.due.localeCompare(b.due))[0];
+  if (urgent) showAlertDialog(urgent, true);
+};
+
+// 展示測試按鈕
+$('testAlertBtn').onclick = () => {
+  showAlertDialog({
+    title: '早飯後降血壓藥（測試）',
+    category: '吃藥',
+    due: localDay(new Date()) + 'T08:00',
+    details: { timing: '飯後服用', dose: '白色圓錠 1 顆', caution: '避開葡萄柚', stock: '2' },
+    notes: '配溫開水吞服'
+  }, false);
+};
+
+$('seedDemoBtn').onclick = () => {
+  if (!current) return;
+  const now = new Date();
+  const past = new Date(now.getTime() - 25 * 60 * 1000);
+  const soon = new Date(now.getTime() + 60 * 60 * 1000);
+  const fmt = d => localDay(d) + 'T' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  profiles[current].reminders.push(
+    {
+      title: '高血壓藥（範例）',
+      category: '吃藥',
+      due: fmt(past),
+      notes: '配溫開水吞服',
+      details: { timing: '飯後服用', dose: '白色圓錠 1 顆', caution: '避開葡萄柚', stock: '2' },
+      done: false, doneAt: null, helpNeeded: false
+    },
+    {
+      title: '心臟內科就醫（範例）',
+      category: '就醫',
+      due: fmt(soon),
+      notes: '提早 15 分鐘插卡報到',
+      details: { location: '2 樓 12 診', transport: '家屬陪同', checklist: '健保卡、身分證、目前藥單' },
+      done: false, doneAt: null, helpNeeded: false
+    }
+  );
+  persist();
+  render();
+  notify('已載入範例資料（含 1 筆逾時待追蹤提醒）');
+};
+
+// ---------- 表單細項 ----------
 function renderDetailFields() {
   const cat = $('category').value;
   const box = $('detailFields');
@@ -292,8 +435,7 @@ function make(tag, cls, text) {
 
 function isOverdue(item) {
   if (item.done) return false;
-  const due = new Date(item.due).getTime();
-  return Date.now() - due >= 15 * 60 * 1000;
+  return Date.now() - new Date(item.due).getTime() >= 15 * 60 * 1000;
 }
 
 function catIcon(cat) {
@@ -307,6 +449,25 @@ function doneLabel(cat, done) {
   if (cat === '吃藥') return '我吃完了';
   if (cat === '複診') return '已完成回診';
   return '已完成就醫';
+}
+
+function getDetailLines(item) {
+  const lines = [];
+  const d = item.details || {};
+  if (item.category === '吃藥') {
+    if (d.timing) lines.push('時段：' + d.timing);
+    if (d.dose) lines.push('劑量核對：' + d.dose);
+    if (d.caution) lines.push('禁忌注意：' + d.caution);
+  } else if (item.category === '就醫') {
+    if (d.location) lines.push('院區診間：' + d.location);
+    if (d.transport) lines.push('交通陪同：' + d.transport);
+    if (d.checklist) lines.push('攜帶清單：' + d.checklist);
+  } else if (item.category === '複診') {
+    if (d.stage) lines.push('提醒階段：' + d.stage);
+    if (d.fasting) lines.push('前置準備：' + d.fasting);
+    if (d.questions) lines.push('問診備忘：' + d.questions);
+  }
+  return lines;
 }
 
 function drawList(target, items) {
@@ -345,21 +506,7 @@ function drawList(target, items) {
     }
     if (badges.childNodes.length) details.append(badges);
 
-    const lines = [];
-    const d = item.details || {};
-    if (item.category === '吃藥') {
-      if (d.timing) lines.push('時段：' + d.timing);
-      if (d.dose) lines.push('劑量核對：' + d.dose);
-      if (d.caution) lines.push('禁忌注意：' + d.caution);
-    } else if (item.category === '就醫') {
-      if (d.location) lines.push('院區診間：' + d.location);
-      if (d.transport) lines.push('交通陪同：' + d.transport);
-      if (d.checklist) lines.push('攜帶清單：' + d.checklist);
-    } else if (item.category === '複診') {
-      if (d.stage) lines.push('提醒階段：' + d.stage);
-      if (d.fasting) lines.push('前置準備：' + d.fasting);
-      if (d.questions) lines.push('問診備忘：' + d.questions);
-    }
+    const lines = getDetailLines(item);
     if (lines.length) {
       const box = make('div', 'detail-tags');
       lines.forEach(t => box.append(make('div', '', t)));
@@ -373,6 +520,10 @@ function drawList(target, items) {
     const actions = make('div', 'card-actions');
     const doneBtn = make('button', item.done ? 'btn-done checked' : 'btn-done', doneLabel(item.category, item.done));
     doneBtn.onclick = () => {
+      // 長輩模式取消完成前二次確認，防誤觸
+      if (item.done && role === 'elder') {
+        if (!confirm(`確定要取消「${item.title}」的完成紀錄嗎？`)) return;
+      }
       item.done = !item.done;
       item.doneAt = item.done ? new Date().toISOString() : null;
       if (item.done) item.helpNeeded = false;
@@ -386,6 +537,7 @@ function drawList(target, items) {
       const helpBtn = make('button', 'btn-help', item.helpNeeded ? '已求助' : '需要幫忙');
       helpBtn.onclick = () => {
         item.helpNeeded = true;
+        playAlertChime();
         persist();
         render();
         notify('已標記「需要幫忙」，提醒家屬追蹤');
@@ -424,6 +576,8 @@ function render() {
   $('progressLabel').textContent = '已完成 ' + done + ' / ' + todays.length;
   $('overdueBadge').hidden = overdueCount === 0;
   $('overdueBadge').textContent = '待追蹤 ' + overdueCount + ' 項';
+  $('urgentAlertBar').hidden = overdueCount === 0;
+  $('urgentBarText').textContent = `目前有 ${overdueCount} 項提醒超過 15 分鐘尚未確認。`;
   $('todayLabel').textContent = new Date().toLocaleDateString('zh-TW', { month: 'long', day: 'numeric', weekday: 'short' });
 
   drawList('todayList', todays);
@@ -445,7 +599,6 @@ document.querySelectorAll('.addButton').forEach(b => b.onclick = () => {
   $('due').value = localDay(d) + 'T' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
   $('editor').showModal();
 });
-
 $('cancel').onclick = () => $('editor').close();
 
 $('reminderForm').onsubmit = e => {
@@ -453,6 +606,8 @@ $('reminderForm').onsubmit = e => {
   const title = $('remTitle').value.trim();
   if (!title || current === null) return;
   const category = $('category').value;
+  const repeat = Number($('repeatDays').value) || 1;
+  const baseDate = new Date($('due').value);
   let details = {};
   if (category === '吃藥') {
     details = {
@@ -475,20 +630,25 @@ $('reminderForm').onsubmit = e => {
     };
   }
 
-  profiles[current].reminders.push({
-    title,
-    category,
-    due: $('due').value,
-    notes: $('notes').value.trim(),
-    details,
-    done: false,
-    doneAt: null,
-    helpNeeded: false
-  });
+  for (let i = 0; i < repeat; i++) {
+    const d = new Date(baseDate.getTime());
+    d.setDate(d.getDate() + i);
+    const dueStr = localDay(d) + 'T' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    profiles[current].reminders.push({
+      title,
+      category,
+      due: dueStr,
+      notes: $('notes').value.trim(),
+      details: { ...details },
+      done: false,
+      doneAt: null,
+      helpNeeded: false
+    });
+  }
   persist();
   $('editor').close();
   render();
-  notify('提醒已儲存');
+  notify(repeat > 1 ? `已一次建立 ${repeat} 天提醒` : '提醒已儲存');
 };
 
 function checkDue() {
@@ -500,7 +660,7 @@ function checkDue() {
     const id = current + '|' + index + '|' + item.due;
     if (!item.done && !shown.has(id) && now >= due && now - due < 60000) {
       shown.add(id);
-      notify('照護提醒：' + item.title);
+      showAlertDialog(item, false);
     }
     if (isOverdue(item)) changed = true;
   });
