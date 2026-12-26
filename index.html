@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#e8f0e8">
 <title>Health Ping｜安心照護</title>
-<link rel="stylesheet" href="style.css?v=app5">
+<link rel="stylesheet" href="style.css?v=app6">
 </head>
 <body>
 <div class="backdrop">
@@ -16,6 +16,11 @@
     <div>Health Ping<small id="roleSub">安心照護</small></div>
   </div>
   <div class="top-actions">
+    <div class="font-controls" aria-label="字體大小調整">
+      <button type="button" id="fontDown" title="縮小字體">A-</button>
+      <button type="button" id="fontReset" title="預設字體">A</button>
+      <button type="button" id="fontUp" title="放大字體">A+</button>
+    </div>
     <span id="rolePill" class="role-pill" hidden></span>
     <button id="accountButton" class="avatar caregiver-only" hidden aria-label="帳號設定">我</button>
   </div>
@@ -38,6 +43,7 @@
     <p id="authError" class="error" role="alert"></p>
     <button class="primary" id="authSubmit">登入</button>
   </form>
+  <button type="button" id="authGuideBtn" class="link-btn">📖 第一次使用？點這裡看圖文與影片教學</button>
   <p class="footnote">本機展示模式 · 帳號與提醒僅保存在此瀏覽器</p>
 </main>
 
@@ -63,6 +69,14 @@
     <div class="eyebrow">MY CARE</div>
     <h1 id="homeTitle">我的照護</h1>
     <p class="muted" id="greeting"></p>
+
+    <div id="urgentAlertBar" class="urgent-bar" hidden>
+      <div>
+        <strong id="urgentBarTitle">⚠ 有待處理的提醒</strong>
+        <p id="urgentBarText"></p>
+      </div>
+      <button type="button" id="openUrgentBtn" class="urgent-btn">立即查看</button>
+    </div>
 
     <div class="hero">
       <div class="hero-top">
@@ -113,6 +127,62 @@
     <button class="primary addButton caregiver-only">＋ 新增提醒</button>
   </section>
 
+  <section id="guidePage" hidden>
+    <div class="eyebrow">USER GUIDE</div>
+    <h1>使用教學</h1>
+    <p class="muted">看文字步驟或教學影片，快速上手 Health Ping。</p>
+    <div class="tabs">
+      <button type="button" id="guideTextTab" class="selected">文字教學</button>
+      <button type="button" id="guideVideoTab">影片教學</button>
+    </div>
+
+    <div id="guideTextPanel" class="guide-panel">
+      <article class="guide-card">
+        <h3>1. 登入與選擇身分</h3>
+        <p>首次使用請先「註冊」帳號與密碼。登入後可依使用者選擇「長輩模式」或「照護模式」，避免長輩誤點排程設定。</p>
+      </article>
+      <article class="guide-card">
+        <h3>2. 長輩怎麼看提醒與回報</h3>
+        <p>時間到會跳出<strong>大框提醒彈窗並響提示音</strong>，按「我吃完了」即完成紀錄；如果不確定怎麼吃藥，請按「需要幫忙」或「🔊 朗讀」。</p>
+      </article>
+      <article class="guide-card">
+        <h3>3. 照護端怎麼安排提醒</h3>
+        <p>點選「＋ 新增提醒」可選擇<strong>吃藥、就醫、複診</strong>三種分類，填寫劑量禁忌、攜帶證件或空腹前置，也能一次設定<strong>連續 7 天／30 天重複</strong>。</p>
+      </article>
+      <article class="guide-card">
+        <h3>4. 調整字體大小</h3>
+        <p>點選畫面右上角的 <strong>A- / A / A+</strong> 按鈕，可隨時縮小、還原或放大所有文字，系統會自動記住你的偏好。</p>
+      </article>
+    </div>
+
+    <div id="guideVideoPanel" class="guide-panel" hidden>
+      <article class="guide-card">
+        <h3>📺 教學影片 1：長輩端操作示範</h3>
+        <div class="video-placeholder">
+          <!-- 若你有上傳教學影片，把下方 src 換成你的 YouTube embed 網址或 mp4 路徑 -->
+          <div class="video-box">
+            <span>▶</span>
+            <p>請在 <code>index.html</code> 替換你的教學影片連結</p>
+            <small>（支援 YouTube 嵌入或上傳至 GitHub 的 .mp4 影片）</small>
+          </div>
+        </div>
+        <p class="hint">建議錄製 30～60 秒：示範按 A+ 放大字體、看到提醒彈窗按「我吃完了」、以及按「需要幫忙」。</p>
+      </article>
+      <article class="guide-card">
+        <h3>📺 教學影片 2：照護端新增與追蹤</h3>
+        <div class="video-placeholder">
+          <div class="video-box">
+            <span>▶</span>
+            <p>照護端排程與逾時追蹤教學區</p>
+            <small>建議內容：新增吃藥重複排程、設定就醫清單、查看待追蹤徽章</small>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <button type="button" id="guideBackBtn" class="secondary" hidden>返回登入畫面</button>
+  </section>
+
   <section id="accountPage" hidden>
     <div class="eyebrow">MY ACCOUNT</div>
     <h1>我的帳號</h1>
@@ -121,6 +191,14 @@
       <div>
         <b id="accountName"></b>
         <p class="muted">本機展示帳號（已加密密碼）</p>
+      </div>
+    </div>
+    <div class="accountCard column">
+      <b>展示與測試工具</b>
+      <p class="muted">一鍵填入今日吃藥、待追蹤逾時提醒、存量預警與就醫／複診範例，方便展示測試。</p>
+      <div class="inline-actions">
+        <button type="button" id="seedDemoBtn" class="secondary compact">載入範例資料</button>
+        <button type="button" id="testAlertBtn" class="secondary compact">測試提醒彈窗</button>
       </div>
     </div>
     <div class="accountCard column">
@@ -138,12 +216,14 @@
 <nav id="bottom" class="bottom" hidden>
   <button data-page="home" class="selected"><span>⌂</span>首頁</button>
   <button data-page="list" class="caregiver-only"><span>▤</span>行程</button>
+  <button data-page="guide"><span>📖</span>教學</button>
   <button data-page="account" class="caregiver-only"><span>◎</span>帳號</button>
   <button type="button" id="elderUnlockBtn" class="elder-only"><span>🔒</span>家屬解鎖</button>
 </nav>
 </div>
 </div>
 
+<!-- 新增提醒 -->
 <dialog id="editor">
   <form id="reminderForm">
     <div class="section">
@@ -159,12 +239,33 @@
     </label>
     <label>提醒名稱<input id="remTitle" required maxlength="80" placeholder="例如：高血壓藥、心臟內科複診"></label>
     <label>提醒日期與時間<input id="due" type="datetime-local" required></label>
+    <label>重複排程
+      <select id="repeatDays">
+        <option value="1">不重複（僅此一次）</option>
+        <option value="7">每天重複（連續 7 天）</option>
+        <option value="30">每天重複（連續 30 天）</option>
+      </select>
+    </label>
     <div id="detailFields" class="detail-box"></div>
     <label>其他備註<textarea id="notes" maxlength="250" rows="2" placeholder="補充說明或家屬交代事項"></textarea></label>
     <button class="primary">儲存提醒</button>
   </form>
 </dialog>
 
+<!-- 明顯到點/逾時提醒彈窗 -->
+<dialog id="alertDialog" class="alert-dialog">
+  <div class="alert-badge" id="alertBadge">時間到了！</div>
+  <h2 id="alertTitle"></h2>
+  <p id="alertSub" class="muted"></p>
+  <div id="alertDetails" class="detail-tags"></div>
+  <div class="alert-actions">
+    <button type="button" id="alertDoneBtn" class="primary">我吃完了 / 已完成</button>
+    <button type="button" id="alertSnoozeBtn" class="secondary">稍後 5 分鐘再提醒</button>
+    <button type="button" id="alertCloseBtn" class="link-btn">先關閉視窗</button>
+  </div>
+</dialog>
+
+<!-- 驗證密碼切換照護模式 -->
 <dialog id="unlockDialog">
   <form id="unlockForm">
     <div class="section">
@@ -179,6 +280,6 @@
 </dialog>
 
 <div id="toast" role="status"></div>
-<script src="app.js?v=app5"></script>
+<script src="app.js?v=app6"></script>
 </body>
 </html>
