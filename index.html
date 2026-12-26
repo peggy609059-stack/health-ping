@@ -5,51 +5,142 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#e8f0e8">
 <title>Health Ping｜安心照護</title>
-<link rel="stylesheet" href="style.css?v=app1">
+<link rel="stylesheet" href="style.css?v=app4">
 </head>
 <body>
 <div class="backdrop">
 <div class="shell">
-<header class="top"><div class="brand"><span class="logo">✚</span><div>Health Ping<small>安心照護</small></div></div><button id="accountButton" class="avatar" hidden aria-label="帳號設定">我</button></header>
+<header class="top">
+  <div class="brand">
+    <span class="logo">✚</span>
+    <div>Health Ping<small>安心照護</small></div>
+  </div>
+  <div class="top-actions">
+    <button id="modeToggle" class="mode-btn" hidden>長輩模式</button>
+    <button id="accountButton" class="avatar" hidden aria-label="帳號設定">我</button>
+  </div>
+</header>
+
 <main id="auth" class="auth">
-<div class="illustration" aria-hidden="true"><span>✚</span><i>♡</i><b>◷</b></div>
-<div class="eyebrow">HEALTH PING</div>
-<h1>照護提醒，輕鬆安排</h1>
-<p class="muted">建立你的個人空間，自行安排回診、服藥與日常提醒。</p>
-<div class="tabs"><button id="loginTab" class="selected">登入</button><button id="registerTab">註冊</button></div>
-<form id="authForm">
-<label>帳號名稱<input id="username" required maxlength="32" autocomplete="username" placeholder="輸入帳號名稱"></label>
-<label>密碼<input id="password" type="password" required minlength="4" maxlength="64" autocomplete="current-password" placeholder="輸入密碼（至少 4 碼）"></label>
-<label id="confirmWrap" hidden>確認密碼<input id="confirmPassword" type="password" minlength="4" maxlength="64" autocomplete="new-password" placeholder="再輸入一次密碼"></label>
-<p id="authHint" class="hint">輸入本機已註冊的帳號名稱與密碼。</p>
-<p id="authError" class="error" role="alert"></p>
-<button class="primary" id="authSubmit">登入</button>
-</form>
-<p class="footnote">本機展示模式 · 帳號與提醒僅保存在此瀏覽器</p>
+  <div class="illustration" aria-hidden="true"><span>✚</span><i>♡</i><b>◷</b></div>
+  <div class="eyebrow">HEALTH PING</div>
+  <h1>照護提醒，輕鬆安排</h1>
+  <p class="muted">建立你的個人空間，精細安排吃藥、就醫與複診提醒。</p>
+  <div class="tabs">
+    <button id="loginTab" class="selected">登入</button>
+    <button id="registerTab">註冊</button>
+  </div>
+  <form id="authForm">
+    <label>帳號名稱<input id="username" required maxlength="32" autocomplete="username" placeholder="輸入帳號名稱"></label>
+    <label>密碼<input id="password" type="password" required minlength="4" maxlength="64" autocomplete="current-password" placeholder="輸入密碼（至少 4 碼）"></label>
+    <label id="confirmWrap" hidden>確認密碼<input id="confirmPassword" type="password" minlength="4" maxlength="64" autocomplete="new-password" placeholder="再輸入一次密碼"></label>
+    <p id="authHint" class="hint">輸入本機已註冊的帳號名稱與密碼。</p>
+    <p id="authError" class="error" role="alert"></p>
+    <button class="primary" id="authSubmit">登入</button>
+  </form>
+  <p class="footnote">本機展示模式 · 帳號與提醒僅保存在此瀏覽器</p>
 </main>
+
 <main id="workspace" hidden>
-<section id="homePage">
-<div class="eyebrow">MY CARE</div><h1>我的照護</h1>
-<p class="muted" id="greeting"></p>
-<div class="hero"><div><small>今日安排</small><strong id="count">0</strong><span> 項提醒</span></div><div class="hero-symbol">✚</div><div class="meter"><i id="progress"></i></div><p id="progressLabel"></p></div>
-<div class="section"><h2>今日提醒</h2><span id="todayLabel" class="date"></span></div>
-<div id="todayList" class="list"></div>
-<button class="primary addButton">＋ 新增提醒</button>
-</section>
-<section id="listPage" hidden><div class="eyebrow">SCHEDULE</div><h1>提醒行程</h1><p class="muted">查看與管理你設定的提醒。</p>
-<label>選擇日期<input id="filterDate" type="date"></label><div id="allList" class="list"></div><button class="primary addButton">＋ 新增提醒</button></section>
-<section id="accountPage" hidden><div class="eyebrow">MY ACCOUNT</div><h1>我的帳號</h1><div class="accountCard"><span class="avatar">我</span><div><b id="accountName"></b><p class="muted">本機展示帳號</p></div></div><button id="logout" class="secondary">登出</button></section>
+  <section id="homePage">
+    <div class="eyebrow">MY CARE</div>
+    <h1 id="homeTitle">我的照護</h1>
+    <p class="muted" id="greeting"></p>
+
+    <div class="hero">
+      <div class="hero-top">
+        <div>
+          <small>今日安排</small>
+          <strong id="count">0</strong><span> 項提醒</span>
+        </div>
+        <div class="hero-symbol">✚</div>
+      </div>
+      <div class="meter"><i id="progress"></i></div>
+      <div class="hero-meta">
+        <p id="progressLabel"></p>
+        <span id="overdueBadge" class="badge warn" hidden></span>
+      </div>
+    </div>
+
+    <div id="elderHelpBanner" class="help-banner" hidden>
+      <p>有問題或不確定怎麼吃藥？</p>
+      <button id="quickHelpBtn" class="help-btn">需要幫忙</button>
+    </div>
+
+    <div class="section">
+      <h2>今日提醒</h2>
+      <span id="todayLabel" class="date"></span>
+    </div>
+    <div id="todayList" class="list"></div>
+    <button class="primary addButton caregiver-only">＋ 新增提醒</button>
+  </section>
+
+  <section id="listPage" hidden>
+    <div class="eyebrow">SCHEDULE</div>
+    <h1>提醒行程</h1>
+    <p class="muted">依日期與分類查看吃藥、就醫與複診安排。</p>
+    <label>選擇日期<input id="filterDate" type="date"></label>
+    <div id="categoryFilters" class="chips">
+      <button type="button" data-cat="全部" class="selected">全部</button>
+      <button type="button" data-cat="吃藥">吃藥</button>
+      <button type="button" data-cat="就醫">就醫</button>
+      <button type="button" data-cat="複診">複診</button>
+    </div>
+    <div id="allList" class="list"></div>
+    <button class="primary addButton caregiver-only">＋ 新增提醒</button>
+  </section>
+
+  <section id="accountPage" hidden>
+    <div class="eyebrow">MY ACCOUNT</div>
+    <h1>我的帳號</h1>
+    <div class="accountCard">
+      <span class="avatar" id="accountAvatar">我</span>
+      <div>
+        <b id="accountName"></b>
+        <p class="muted">本機展示帳號（已加密密碼）</p>
+      </div>
+    </div>
+    <div class="accountCard column">
+      <b>檢視模式說明</b>
+      <p class="muted">「長輩模式」會放大字體與確認按鈕，隱藏新增表單；「照護模式」可編輯完整吃藥禁忌、就醫攜帶清單與複診前置提醒。</p>
+    </div>
+    <button id="logout" class="secondary">登出</button>
+  </section>
 </main>
-<nav id="bottom" class="bottom" hidden><button data-page="home" class="selected"><span>⌂</span>首頁</button><button data-page="list"><span>▤</span>行程</button><button data-page="account"><span>◎</span>帳號</button></nav>
+
+<nav id="bottom" class="bottom" hidden>
+  <button data-page="home" class="selected"><span>⌂</span>首頁</button>
+  <button data-page="list"><span>▤</span>行程</button>
+  <button data-page="account"><span>◎</span>帳號</button>
+</nav>
 </div>
 </div>
-<dialog id="editor"><form id="reminderForm"><div class="section"><h2>新增提醒</h2><button type="button" id="cancel" class="close" aria-label="關閉">×</button></div>
-<label>提醒名稱<input id="remTitle" required maxlength="80" placeholder="輸入你要提醒的事項"></label>
-<label>提醒分類<select id="category"><option>服藥</option><option>回診</option><option>領藥</option><option>健康紀錄</option><option>其他</option></select></label>
-<label>提醒日期與時間<input id="due" type="datetime-local" required></label>
-<label>備註<textarea id="notes" maxlength="250" rows="3"></textarea></label>
-<button class="primary">儲存提醒</button>
-</form></dialog>
+
+<dialog id="editor">
+  <form id="reminderForm">
+    <div class="section">
+      <h2>新增照護提醒</h2>
+      <button type="button" id="cancel" class="close" aria-label="關閉">×</button>
+    </div>
+    <label>提醒分類
+      <select id="category">
+        <option value="吃藥">吃藥（日常用藥 / 劑量 / 防呆）</option>
+        <option value="就醫">就醫（首診 / 跨科 / 攜帶與動線）</option>
+        <option value="複診">複診（慢性追蹤 / 空腹 / 連續箋）</option>
+      </select>
+    </label>
+    <label>提醒名稱<input id="remTitle" required maxlength="80" placeholder="例如：高血壓藥、心臟內科複診"></label>
+    <label>提醒日期與時間<input id="due" type="datetime-local" required></label>
+
+    <!-- 依分類動態顯示的精細欄位 -->
+    <div id="detailFields" class="detail-box"></div>
+
+    <label>其他備註<textarea id="notes" maxlength="250" rows="2" placeholder="補充說明或家屬交代事項"></textarea></label>
+    <button class="primary">儲存提醒</button>
+  </form>
+</dialog>
+
 <div id="toast" role="status"></div>
-<script src="app.js?v=app2"></script>
-</body></html>
+<script src="app.js?v=app4"></script>
+</body>
+</html>
