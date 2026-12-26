@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#e8f0e8">
 <title>Health Ping｜安心照護</title>
-<link rel="stylesheet" href="style.css?v=app4">
+<link rel="stylesheet" href="style.css?v=app5">
 </head>
 <body>
 <div class="backdrop">
@@ -13,11 +13,11 @@
 <header class="top">
   <div class="brand">
     <span class="logo">✚</span>
-    <div>Health Ping<small>安心照護</small></div>
+    <div>Health Ping<small id="roleSub">安心照護</small></div>
   </div>
   <div class="top-actions">
-    <button id="modeToggle" class="mode-btn" hidden>長輩模式</button>
-    <button id="accountButton" class="avatar" hidden aria-label="帳號設定">我</button>
+    <span id="rolePill" class="role-pill" hidden></span>
+    <button id="accountButton" class="avatar caregiver-only" hidden aria-label="帳號設定">我</button>
   </div>
 </header>
 
@@ -39,6 +39,23 @@
     <button class="primary" id="authSubmit">登入</button>
   </form>
   <p class="footnote">本機展示模式 · 帳號與提醒僅保存在此瀏覽器</p>
+</main>
+
+<main id="roleGate" class="role-gate" hidden>
+  <div class="eyebrow">SELECT VIEW</div>
+  <h1>請選擇使用身分</h1>
+  <p class="muted">長輩端與照護端分開操作，降低長輩誤改排程或誤刪提醒的風險。</p>
+  <div class="role-cards">
+    <button type="button" id="enterElder" class="role-card elder">
+      <strong>👵 長輩模式</strong>
+      <span>大字體、單一確認按鈕、無新增/刪除功能</span>
+    </button>
+    <button type="button" id="enterCaregiver" class="role-card caregiver">
+      <strong>🩺 照護模式</strong>
+      <span>完整排程、吃藥禁忌、複診前置與帳號管理</span>
+    </button>
+  </div>
+  <button type="button" id="gateLogout" class="secondary">登出</button>
 </main>
 
 <main id="workspace" hidden>
@@ -63,8 +80,14 @@
     </div>
 
     <div id="elderHelpBanner" class="help-banner" hidden>
-      <p>有問題或不確定怎麼吃藥？</p>
-      <button id="quickHelpBtn" class="help-btn">需要幫忙</button>
+      <div>
+        <p>有問題或不確定怎麼吃藥？</p>
+        <small>可通知家屬或朗讀今日第一筆提醒</small>
+      </div>
+      <div class="banner-actions">
+        <button type="button" id="speakNextBtn" class="speak-btn">🔊 朗讀</button>
+        <button type="button" id="quickHelpBtn" class="help-btn">需要幫忙</button>
+      </div>
     </div>
 
     <div class="section">
@@ -101,8 +124,12 @@
       </div>
     </div>
     <div class="accountCard column">
-      <b>檢視模式說明</b>
-      <p class="muted">「長輩模式」會放大字體與確認按鈕，隱藏新增表單；「照護模式」可編輯完整吃藥禁忌、就醫攜帶清單與複診前置提醒。</p>
+      <b>身分切換</b>
+      <p class="muted">切換至長輩模式後，頂部會隱藏管理按鈕；若要回到照護模式，需重新輸入帳號密碼。</p>
+      <div class="inline-actions">
+        <button type="button" id="switchToElderBtn" class="secondary compact">切至長輩模式</button>
+        <button type="button" id="switchRoleGateBtn" class="secondary compact">重新選身分</button>
+      </div>
     </div>
     <button id="logout" class="secondary">登出</button>
   </section>
@@ -110,8 +137,9 @@
 
 <nav id="bottom" class="bottom" hidden>
   <button data-page="home" class="selected"><span>⌂</span>首頁</button>
-  <button data-page="list"><span>▤</span>行程</button>
-  <button data-page="account"><span>◎</span>帳號</button>
+  <button data-page="list" class="caregiver-only"><span>▤</span>行程</button>
+  <button data-page="account" class="caregiver-only"><span>◎</span>帳號</button>
+  <button type="button" id="elderUnlockBtn" class="elder-only"><span>🔒</span>家屬解鎖</button>
 </nav>
 </div>
 </div>
@@ -131,16 +159,26 @@
     </label>
     <label>提醒名稱<input id="remTitle" required maxlength="80" placeholder="例如：高血壓藥、心臟內科複診"></label>
     <label>提醒日期與時間<input id="due" type="datetime-local" required></label>
-
-    <!-- 依分類動態顯示的精細欄位 -->
     <div id="detailFields" class="detail-box"></div>
-
     <label>其他備註<textarea id="notes" maxlength="250" rows="2" placeholder="補充說明或家屬交代事項"></textarea></label>
     <button class="primary">儲存提醒</button>
   </form>
 </dialog>
 
+<dialog id="unlockDialog">
+  <form id="unlockForm">
+    <div class="section">
+      <h2>驗證密碼切換照護模式</h2>
+      <button type="button" id="unlockCancel" class="close" aria-label="關閉">×</button>
+    </div>
+    <p class="muted">請輸入目前帳號的登入密碼，避免長輩誤入排程管理。</p>
+    <label>帳號密碼<input id="unlockPassword" type="password" required autocomplete="current-password" placeholder="輸入密碼"></label>
+    <p id="unlockError" class="error" role="alert"></p>
+    <button class="primary">確認並進入照護模式</button>
+  </form>
+</dialog>
+
 <div id="toast" role="status"></div>
-<script src="app.js?v=app4"></script>
+<script src="app.js?v=app5"></script>
 </body>
 </html>
